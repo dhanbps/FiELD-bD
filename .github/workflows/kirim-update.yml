@@ -1,0 +1,50 @@
+# Setiap ada perubahan di folder www yang di-push ke branch main,
+# workflow ini membungkus www jadi zip lalu menaruhnya di GitHub Pages
+# bersama update.json. App di HP mengecek update.json saat dibuka.
+name: Kirim update game
+
+on:
+  push:
+    branches: [main]
+    paths: ["www/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  bundle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Buat bundle update
+        run: |
+          VERSI=${{ github.run_number }}
+          URL="https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}"
+          mkdir -p situs
+          printf 'window.APP_VERSI = %s;\nwindow.UPDATE_URL = "%s/update.json";\n' "$VERSI" "$URL" > www/versi.js
+          (cd www && zip -r -q "../situs/bundle-$VERSI.zip" .)
+          printf '{"versi":%s,"url":"%s/bundle-%s.zip"}\n' "$VERSI" "$URL" "$VERSI" > situs/update.json
+          touch situs/.nojekyll
+          echo "Versi $VERSI siap: $URL/update.json"
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: situs
+
+  terbitkan:
+    needs: bundle
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

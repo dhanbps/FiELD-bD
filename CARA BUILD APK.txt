@@ -1,0 +1,13 @@
+FiELD-bD - cara build APK
+
+1. Install Node.js (LTS) dan Android Studio kalau belum ada.
+2. Ekstrak zip ini, buka folder field-bd di terminal, jalankan:
+      npm install
+      npx cap sync android
+3. Buka Android Studio > Open > pilih folder field-bd/android
+   Tunggu Gradle sync selesai (pertama kali agak lama, butuh internet).
+4. Menu Build > Build App Bundle(s) / APK(s) > Build APK(s).
+5. APK ada di: android/app/build/outputs/apk/debug/app-debug.apk
+
+Update game: ganti isi folder www (index.html, foto, phaser.min.js),
+lalu jalankan lagi: npx cap sync android, kemudian build ulang.

@@ -1,0 +1,1 @@
+{"name":"field-bd","version":"1.0.0","private":true,"scripts":{"sync":"npx cap sync android"},"dependencies":{"@capacitor/android":"^6.1.2","@capacitor/core":"^6.1.2","@capgo/capacitor-updater":"^6.54.14"},"devDependencies":{"@capacitor/cli":"^6.1.2","firebase":"^10.14.1"}}

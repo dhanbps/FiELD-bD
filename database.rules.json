@@ -1,0 +1,47 @@
+{
+  "rules": {
+    "rooms": {
+      ".read": true,
+      "$room": {
+        ".write": true,
+        ".validate": "!newData.exists() || (newData.hasChildren(['nama','host','misi','mode']) && newData.child('nama').isString() && newData.child('nama').val().length <= 40)"
+      }
+    },
+    "peta": {
+      "$room": {
+        ".read": true,
+        ".write": true,
+        ".validate": "!newData.exists() || (newData.isString() && newData.val().length < 400000)"
+      }
+    },
+    "hadir": {
+      ".read": true,
+      "$room": {
+        "$uid": {
+          ".write": true,
+          ".validate": "!newData.exists() || (newData.child('n').isString() && newData.child('n').val().length <= 20)"
+        }
+      }
+    },
+    "pos": {
+      "$room": {
+        ".read": true,
+        "$uid": { ".write": true }
+      }
+    },
+    "hasil": {
+      "$room": {
+        ".read": true,
+        "$uid": { ".write": true }
+      }
+    },
+    "sinyal": {
+      "$room": {
+        "$to": {
+          ".read": true,
+          ".write": true
+        }
+      }
+    }
+  }
+}
