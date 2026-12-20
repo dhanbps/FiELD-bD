@@ -31,7 +31,8 @@ jobs:
           mkdir -p situs
           printf 'window.APP_VERSI = %s;\nwindow.UPDATE_URL = "%s/update.json";\n' "$VERSI" "$URL" > www/versi.js
           (cd www && zip -r -q "../situs/bundle-$VERSI.zip" .)
-          printf '{"versi":%s,"url":"%s/bundle-%s.zip"}\n' "$VERSI" "$URL" "$VERSI" > situs/update.json
+          SHA=$(sha256sum "situs/bundle-$VERSI.zip" | cut -d' ' -f1)
+          printf '{"versi":%s,"url":"%s/bundle-%s.zip","checksum":"%s"}\n' "$VERSI" "$URL" "$VERSI" "$SHA" > situs/update.json
           touch situs/.nojekyll
           echo "Versi $VERSI siap: $URL/update.json"
 
