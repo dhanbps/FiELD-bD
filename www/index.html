@@ -56,7 +56,7 @@ const BS_VAR={bs1:'rumah',bs2:'jalan',bs3:'hutan',bs4:'kolam'};
 
 /* ===== SIMPANAN ===== */
 const SAVE_KEY='field-bd';
-const DEF={nama:'Petugas',kulit:1,kepala:0,wk:0,rompi:0,suara:true,musik:true,durasi:1,kontrol:0};
+const DEF={nama:'Petugas',kulit:1,kepala:0,wk:0,rompi:0,suara:true,musik:true,durasi:1};
 let CFG=Object.assign({},DEF);
 try{Object.assign(CFG,JSON.parse(localStorage.getItem(SAVE_KEY)||'{}'));}catch(e){}
 function simpan(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(CFG));}catch(e){}}
@@ -64,7 +64,7 @@ const KULIT=['#f6d0a8','#f1c08f','#d9a066','#a86b3c'];
 const KEPALA=['Topi','Hijab','Rambut'];
 const WK=['#1b2a4a','#c62828','#2e7d32','#6a1b9a','#f9a825','#212121','#8d6e63'];
 const ROMPI=[['#2c6fd1','#f39c12'],['#e65100','#ffd54f'],['#2e7d32','#c5e1a5'],['#37474f','#ff7043'],['#ad1457','#f8bbd0'],['#00838f','#ffffff']];
-const DURASI=[360,600,900], DURASI_L=['6 menit','10 menit','15 menit'], KONTROL_L=['D-pad','Analog'];
+const DURASI=[360,600,900], DURASI_L=['6 menit','10 menit','15 menit'];
 
 const G={};
 const SKEY=m=>'field-bd-save-'+m;
@@ -749,10 +749,9 @@ class Pengaturan extends Phaser.Scene{
     };
     opsi(110,'Suara',null,'suara',true);
     opsi(170,'Musik',null,'musik',true);
-    opsi(230,'Jenis kontrol',KONTROL_L,'kontrol');
-    opsi(290,'Durasi ujian',DURASI_L,'durasi');
+    opsi(230,'Durasi ujian',DURASI_L,'durasi');
     let yakin=false;
-    const hapus=btn(this,W/2,380,260,46,'Reset karakter & pengaturan',()=>{
+    const hapus=btn(this,W/2,320,260,46,'Reset karakter & pengaturan',()=>{
       if(!yakin){yakin=true;hapus.label.setText('Yakin? Ketuk lagi');hapus.rect.setFillStyle(0xd84343);return;}
       CFG=Object.assign({},DEF);simpan();makePlayer(this);this.scene.restart();},0x7b8a99,14);
     btn(this,W/2,H-100,200,46,'Kembali',()=>this.scene.start('Menu'),0x1b2a4a);
@@ -924,8 +923,8 @@ class HUD extends Phaser.Scene{
       this.mini.setScale(sc).setPosition(cx,cy);this.miniBg.setPosition(cx,cy).setSize(M.MW*sc+6,M.MH*sc+6);this.miniBg.setDisplaySize(M.MW*sc+6,M.MH*sc+6);this.miniSc=sc;};
     atur();
     this.mini.on('pointerup',()=>{this.miniBesar=!this.miniBesar;atur();bunyi();});
-    // kontrol
-    if(CFG.kontrol===1){
+    // kontrol analog
+    {
       const cx=90,cy=H-100,R0=56;
       this.add.circle(cx,cy,R0,0xffffff,.22).setStrokeStyle(3,0xffffff,.55);
       const knob=this.add.circle(cx,cy,26,0xffffff,.6).setStrokeStyle(2,0x0b2340,.4);
@@ -933,17 +932,10 @@ class HUD extends Phaser.Scene{
       let pid=null;
       const move=p=>{let dx=p.x-cx,dy=p.y-cy;const d=Math.hypot(dx,dy);if(d>R0){dx*=R0/d;dy*=R0/d;}knob.setPosition(cx+dx,cy+dy);const m=Math.hypot(dx,dy)/R0;G.ax=m<.2?0:dx/R0;G.ay=m<.2?0:dy/R0;};
       zone.on('pointerdown',p=>{pid=p.id;move(p);});
-      this.input.on('pointermove',p=>{if(p.id===pid)move(p);});
-      this.input.on('pointerup',p=>{if(p.id===pid){pid=null;knob.setPosition(cx,cy);G.ax=G.ay=0;}});
-    } else {
-      const cx=80,cy=H-90,s=46;
-      const mk=(dx,dy,key,lbl)=>{const b=this.add.rectangle(cx+dx,cy+dy,s,s,0xffffff,.28).setStrokeStyle(2,0xffffff,.6).setInteractive();
-        txt(this,cx+dx,cy+dy,lbl,18).setOrigin(.5);
-        b.on('pointerdown',()=>{G.inp[key]=true;b.setFillStyle(0xffffff,.55);});
-        const off=()=>{G.inp[key]=false;b.setFillStyle(0xffffff,.28);};
-        b.on('pointerup',off);b.on('pointerout',off);};
-      mk(0,-s,'up','▲');mk(0,s,'down','▼');mk(-s,0,'left','◀');mk(s,0,'right','▶');
-      this.input.on('pointerup',()=>{if(this.input.manager.pointers.every(q=>!q.isDown))G.inp.up=G.inp.down=G.inp.left=G.inp.right=false;});
+      const lepas=()=>{pid=null;knob.setPosition(cx,cy);G.ax=G.ay=0;};
+      this.input.on('pointermove',p=>{if(p.id!==pid)return;if(p.isDown)move(p);else lepas();});
+      ['pointerup','pointerupoutside'].forEach(e=>this.input.on(e,p=>{if(p.id===pid)lepas();}));
+      this.events.on('wake',lepas);this.events.once('shutdown',()=>this.events.off('wake',lepas));
     }
     this.aksiBtn=btn(this,W-100,H-86,180,56,'',()=>map.tekanAksi(),0x2e9e4f,14);
     btn(this,W/2,24,52,34,'❚❚',()=>this.jeda(),0x2b7bd6,14);
